@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automation Priority Matrix</title>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background:#0b1020; color:#e8ecf1; }
+    .wrap { max-width: 960px; margin: 32px auto; padding: 0 16px; }
+    h1 { margin: 0 0 8px; }
+    .muted { color:#a7b0c0; margin-bottom:20px; }
+    .card { background:#131a2e; border:1px solid #233055; border-radius:12px; padding:16px; margin-bottom:16px; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; }
+    th,td { border-bottom:1px solid #243257; padding:8px; text-align:left; }
+    input,button,select { background:#0f162a; color:#e8ecf1; border:1px solid #2a3b67; border-radius:8px; padding:8px; }
+    button { cursor:pointer; }
+    .row { display:grid; grid-template-columns:2fr repeat(4,1fr) auto; gap:8px; margin-bottom:8px; }
+    .score-high { color:#4ade80; font-weight:700; }
+    .score-mid { color:#facc15; font-weight:700; }
+    .score-low { color:#fb7185; font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Automation Priority Matrix</h1>
+    <p class="muted">Rank repetitive tasks by impact, frequency, and implementation effort. Built for founders asking “what should I automate first?”</p>
+
+    <div class="card">
+      <div class="row">
+        <input id="task" placeholder="Task name (e.g. weekly report formatting)" />
+        <input id="time" type="number" min="1" max="10" placeholder="Time pain 1-10" />
+        <input id="freq" type="number" min="1" max="10" placeholder="Frequency 1-10" />
+        <input id="error" type="number" min="1" max="10" placeholder="Error risk 1-10" />
+        <input id="effort" type="number" min="1" max="10" placeholder="Build effort 1-10" />
+        <button id="add">Add</button>
+      </div>
+      <small class="muted">Score = (Time pain × 0.35 + Frequency × 0.35 + Error risk × 0.30) − (Build effort × 0.4)</small>
+      <table>
+        <thead><tr><th>Task</th><th>Time</th><th>Freq</th><th>Error</th><th>Effort</th><th>Score</th><th>Priority</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const rowsEl = document.getElementById('rows');
+    const state = [];
+    function score(t){ return ((t.time*0.35)+(t.freq*0.35)+(t.error*0.30))-(t.effort*0.4); }
+    function band(s){ if(s>=4.5) return ['High','score-high']; if(s>=2.8) return ['Medium','score-mid']; return ['Low','score-low']; }
+    function render(){
+      state.sort((a,b)=>score(b)-score(a));
+      rowsEl.innerHTML = state.map(t=>{
+        const s = score(t); const [label,cls]=band(s);
+        return `<tr><td>${t.task}</td><td>${t.time}</td><td>${t.freq}</td><td>${t.error}</td><td>${t.effort}</td><td class="${cls}">${s.toFixed(2)}</td><td>${label}</td></tr>`;
+      }).join('');
+    }
+    document.getElementById('add').onclick = () => {
+      const task = document.getElementById('task').value.trim();
+      const time = +document.getElementById('time').value;
+      const freq = +document.getElementById('freq').value;
+      const error = +document.getElementById('error').value;
+      const effort = +document.getElementById('effort').value;
+      if(!task || [time,freq,error,effort].some(v=>!(v>=1&&v<=10))) return alert('Fill all fields (1-10).');
+      state.push({task,time,freq,error,effort});
+      ['task','time','freq','error','effort'].forEach(id=>document.getElementById(id).value='');
+      render();
+    };
+  </script>
+</body>
+</html>
